@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 // nested plain objects flatten with '.' keys, arrays stay compact JSON,
 // null/missing become empty, RFC 4180 quoting for , " and newlines.
 
+// One regex test decides quoting; most cells need none.
 const NEEDS_QUOTE = /[",\n\r]/;
 
 function escapeCell(s) {
@@ -43,8 +44,9 @@ function convert(text) {
   for (let r = 0; r < data.length; r++) if (isPlain(data[r])) collect(data[r], null);
 
   const cols = [...columns].sort();
+  const nCols = cols.length;
   const index = new Map();
-  for (let i = 0; i < cols.length; i++) index.set(cols[i], i);
+  for (let i = 0; i < nCols; i++) index.set(cols[i], i);
 
   // Plan from the first row that covers every column exactly once
   // (distinct indices guard against dotted-key collisions like
